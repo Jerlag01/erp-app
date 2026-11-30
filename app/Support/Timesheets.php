@@ -32,7 +32,8 @@ use Illuminate\Database\Eloquent\Collection;
  *   extra sites in between are listed but not counted. With the lunch break on, 0.5 h is deducted.
  * - Vacation, medical leave, training, public holidays and company IR days (inhaalrust) count as a full day (8 h; half a day 4 h),
  *   family leave and overtime recuperation as 0 h: a short day then comes out of the overtime balance.
- *   Unpaid leave, economic unemployment and parental leave are 0 h too, but off the expected hours: the balance stays.
+ *   Unpaid leave, justified absence (gewettigd afwezig), economic unemployment and parental leave are 0 h too,
+ *   but off the expected hours: the balance stays.
  *   The lunch break is always on for vacation, medical leave, training and holidays.
  * - Per week: total versus the expected hours (40) gives the overtime of the week; the overtime carries
  *   over from week to week ("Report" → "Nu" → "Nieuw"). The kilometres start from 0 every week (only what
@@ -820,8 +821,9 @@ class Timesheets
             // Unpaid leave: not worked and not paid, but not taken from the overtime either (off the expected hours).
             $absences->where('type', AbsenceType::Unpaid)
                 ->each(fn (Absence $absence) => $set($absence->start_date, $absence->end_date, 'unpaid', $label($absence), 0, false, $hours($absence)));
+            // Justified absence: not worked, but not taken from the overtime either (off the expected hours).
             $absences->where('type', AbsenceType::Justified)
-                ->each(fn (Absence $absence) => $set($absence->start_date, $absence->end_date, 'justified', $absence->half_day ? 'Gewettigd afwezig (halve dag)' : 'Gewettigd afwezig', 0, false));
+                ->each(fn (Absence $absence) => $set($absence->start_date, $absence->end_date, 'justified', $absence->half_day ? 'Gewettigd afwezig (halve dag)' : 'Gewettigd afwezig', 0, false, $hours($absence)));
             $absences->where('type', AbsenceType::Overtime)
                 ->each(fn (Absence $absence) => $set($absence->start_date, $absence->end_date, 'overtime', 'Recup', 0, false));
 
