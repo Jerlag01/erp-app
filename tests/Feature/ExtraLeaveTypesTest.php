@@ -342,4 +342,19 @@ class ExtraLeaveTypesTest extends TestCase
         $this->assertSame([32.0, 32.0, 0.0], [$week['hours'], $week['expected'], $week['overtime_now']]);
         $this->assertSame(['justified', 0.0, 8.0], [$week['days'][4]['status']['type'], (float) $week['days'][4]['status']['credit'], (float) $week['days'][4]['status']['expected_off']]);
     }
+
+    #[Test]
+    public function family_leave_is_not_taken_from_the_overtime(): void
+    {
+        $user = $this->employee();
+        // Mon–Thu 8 hours, Friday family leave (familiaal verlof): no hours, but no overtime lost either.
+        foreach (['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12'] as $date) {
+            $this->day($user, $date);
+        }
+        Absence::factory()->for($user)->ofType(AbsenceType::Family)->create(['start_date' => '2026-11-13', 'end_date' => '2026-11-13']);
+
+        $week = app(Timesheets::class)->week($user, '2026-11-09');
+        $this->assertSame([32.0, 32.0, 0.0], [$week['hours'], $week['expected'], $week['overtime_now']]);
+        $this->assertSame(['family', 0.0, 8.0], [$week['days'][4]['status']['type'], (float) $week['days'][4]['status']['credit'], (float) $week['days'][4]['status']['expected_off']]);
+    }
 }

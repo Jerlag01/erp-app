@@ -112,7 +112,9 @@ class TimesheetTest extends TestCase
         $this->assertSame(['Verlof', 'Ziekte', 'Familiaal verlof', 'Recup', 'Opleiding: BA5 – Securex, Gent'], $days->map(fn (array $day): string => $day['status']['note'])->values()->all());
         $this->assertSame([8.0, 8.0, 0.0, 4.0, 8.0], $days->pluck('total')->values()->all());
         $this->assertSame(28.0, $week['hours']);
-        $this->assertSame(-12.0, $week['overtime_now']);
+        // Only the recup costs overtime (4 h short); family leave is off the expected hours.
+        $this->assertSame(32.0, $week['expected']);
+        $this->assertSame(-4.0, $week['overtime_now']);
         // Lunch is always on for vacation, medical leave and training.
         $this->assertSame([true, true, true, false, true], $days->pluck('lunch')->values()->all());
         $this->assertSame('ma 12/10: Verlof', $week['notes'][0]);
